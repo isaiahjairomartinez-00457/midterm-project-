@@ -1,0 +1,312 @@
+{% extends 'base.html' %}
+
+{% block title %}Cipher Tools - Encrypt & Decrypt with QR{% endblock %}
+
+{% block extra_css %}
+<style>
+    .cipher-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+    }
+    
+    .cipher-form {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        border-radius: 15px;
+        margin-bottom: 30px;
+        color: white;
+    }
+    
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 600;
+        font-size: 1.1rem;
+    }
+    
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 12px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        background: rgba(255, 255, 255, 0.9);
+    }
+    
+    .form-group textarea {
+        height: 100px;
+        resize: vertical;
+    }
+    
+    .cipher-options {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    
+    .cipher-option {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 15px;
+        border-radius: 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+    }
+    
+    .cipher-option:hover {
+        background: rgba(255, 255, 255, 0.2);
+        transform: translateY(-2px);
+    }
+    
+    .cipher-option.selected {
+        background: rgba(255, 255, 255, 0.3);
+        border-color: #fff;
+    }
+    
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-bottom: 20px;
+    }
+    
+    .action-btn {
+        flex: 1;
+        padding: 12px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .encrypt-btn {
+        background: #28a745;
+        color: white;
+    }
+    
+    .encrypt-btn:hover {
+        background: #218838;
+        transform: translateY(-2px);
+    }
+    
+    .decrypt-btn {
+        background: #dc3545;
+        color: white;
+    }
+    
+    .decrypt-btn:hover {
+        background: #c82333;
+        transform: translateY(-2px);
+    }
+    
+    .submit-btn {
+        background: #ffc107;
+        color: #212529;
+        padding: 15px 30px;
+        border: none;
+        border-radius: 8px;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .submit-btn:hover {
+        background: #e0a800;
+        transform: translateY(-2px);
+    }
+    
+    .result-section {
+        background: #f8f9fa;
+        padding: 30px;
+        border-radius: 15px;
+        margin-top: 30px;
+    }
+    
+    .result-text {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        border-left: 4px solid #667eea;
+        font-family: 'Courier New', monospace;
+        word-break: break-all;
+        margin: 20px 0;
+        font-size: 16px;
+    }
+    
+    .qr-section {
+        text-align: center;
+        margin-top: 20px;
+    }
+    
+    .qr-image {
+        max-width: 200px;
+        height: auto;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+    
+    .cipher-info {
+        background: #e9ecef;
+        padding: 20px;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+    
+    .cipher-info h3 {
+        margin-top: 0;
+        color: #495057;
+    }
+    
+    .cipher-info ul {
+        margin: 10px 0;
+        padding-left: 20px;
+    }
+    
+    .cipher-info li {
+        margin: 5px 0;
+        color: #6c757d;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cipher-container">
+    <h1>🔐 Cipher Tools</h1>
+    <p>Encrypt and decrypt messages using various cipher algorithms. All results include QR codes for easy sharing!</p>
+    
+    <div class="cipher-info">
+        <h3>Available Ciphers:</h3>
+        <ul>
+            <li><strong>Atbash:</strong> Simple substitution cipher (A=Z, B=Y, C=X, etc.)</li>
+            <li><strong>Caesar:</strong> Shift each letter by a fixed number of positions</li>
+            <li><strong>Vigenère:</strong> Use a keyword to encrypt your message</li>
+        </ul>
+    </div>
+    
+    <form method="post" class="cipher-form">
+        {% csrf_token %}
+        
+        <div class="cipher-options">
+            <div class="cipher-option {% if cipher_type == 'atbash' %}selected{% endif %}" onclick="selectCipher('atbash')">
+                <h3>Atbash</h3>
+                <p>Simple substitution</p>
+                <input type="radio" name="cipher_type" value="atbash" {% if cipher_type == 'atbash' %}checked{% endif %} style="display: none;">
+            </div>
+            <div class="cipher-option {% if cipher_type == 'caesar' %}selected{% endif %}" onclick="selectCipher('caesar')">
+                <h3>Caesar</h3>
+                <p>Shift cipher</p>
+                <input type="radio" name="cipher_type" value="caesar" {% if cipher_type == 'caesar' %}checked{% endif %} style="display: none;">
+            </div>
+            <div class="cipher-option {% if cipher_type == 'vigenere' %}selected{% endif %}" onclick="selectCipher('vigenere')">
+                <h3>Vigenère</h3>
+                <p>Keyword cipher</p>
+                <input type="radio" name="cipher_type" value="vigenere" {% if cipher_type == 'vigenere' %}checked{% endif %} style="display: none;">
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button type="button" class="action-btn encrypt-btn {% if action == 'encrypt' %}active{% endif %}" onclick="selectAction('encrypt')">
+                🔒 Encrypt
+            </button>
+            <button type="button" class="action-btn decrypt-btn {% if action == 'decrypt' %}active{% endif %}" onclick="selectAction('decrypt')">
+                🔓 Decrypt
+            </button>
+        </div>
+        <input type="hidden" name="action" value="{{ action }}">
+        
+        <div class="form-group">
+            <label for="text">Text to {{ action|title }}:</label>
+            <textarea name="text" id="text" placeholder="Enter your text here..." required>{{ original_text|default:"" }}</textarea>
+        </div>
+        
+        <div id="caesar-options" class="form-group" style="display: {% if cipher_type == 'caesar' %}block{% else %}none{% endif %};">
+            <label for="shift">Shift Value:</label>
+            <input type="number" name="shift" id="shift" value="{{ shift|default:3 }}" min="1" max="25">
+        </div>
+        
+        <div id="vigenere-options" class="form-group" style="display: {% if cipher_type == 'vigenere' %}block{% else %}none{% endif %};">
+            <label for="key">Keyword:</label>
+            <input type="text" name="key" id="key" value="{{ key|default:'KEY' }}" placeholder="Enter keyword">
+        </div>
+        
+        <button type="submit" class="submit-btn">
+            {{ action|title }} with {{ cipher_type|title }} Cipher
+        </button>
+    </form>
+    
+    {% if result_text %}
+    <div class="result-section">
+        <h2>Result:</h2>
+        <div class="result-text">{{ result_text }}</div>
+        
+        {% if qr_path %}
+        <div class="qr-section">
+            <h3>QR Code:</h3>
+            <img src="/{{ qr_path }}" alt="QR Code" class="qr-image">
+            <p>Scan this QR code to get the {{ action|title }}ed text!</p>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</div>
+
+<script>
+function selectCipher(cipher) {
+    // Remove selected class from all options
+    document.querySelectorAll('.cipher-option').forEach(option => {
+        option.classList.remove('selected');
+    });
+    
+    // Add selected class to clicked option
+    event.currentTarget.classList.add('selected');
+    
+    // Check the radio button
+    event.currentTarget.querySelector('input[type="radio"]').checked = true;
+    
+    // Show/hide cipher-specific options
+    const caesarOptions = document.getElementById('caesar-options');
+    const vigenereOptions = document.getElementById('vigenere-options');
+    
+    if (cipher === 'caesar') {
+        caesarOptions.style.display = 'block';
+        vigenereOptions.style.display = 'none';
+    } else if (cipher === 'vigenere') {
+        caesarOptions.style.display = 'none';
+        vigenereOptions.style.display = 'block';
+    } else {
+        caesarOptions.style.display = 'none';
+        vigenereOptions.style.display = 'none';
+    }
+}
+
+function selectAction(action) {
+    // Remove active class from all buttons
+    document.querySelectorAll('.action-btn').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    // Add active class to clicked button
+    event.currentTarget.classList.add('active');
+    
+    // Update hidden input
+    document.querySelector('input[name="action"]').value = action;
+    
+    // Update submit button text
+    const cipherType = document.querySelector('input[name="cipher_type"]:checked').value;
+    const submitBtn = document.querySelector('.submit-btn');
+    submitBtn.textContent = action.charAt(0).toUpperCase() + action.slice(1) + ' with ' + cipherType.charAt(0).toUpperCase() + cipherType.slice(1) + ' Cipher';
+}
+</script>
+{% endblock %}

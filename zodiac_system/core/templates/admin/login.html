@@ -1,0 +1,79 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block content %}
+<div id="content-main">
+    <!-- Original admin login form -->
+    {{ block.super }}
+
+    <!-- Google Sign-In Button -->
+    <div style="margin-top: 20px; text-align: center;">
+        <hr style="margin: 20px 0;">
+        <p style="margin-bottom: 15px;">- OR -</p>
+        <a href="{% url 'social:begin' 'google-oauth2' %}?next={{ request.GET.next|default:'/admin/' }}" 
+           class="google-login-button" 
+           style="
+                display: inline-flex;
+                align-items: center;
+                background-color: #4285f4;
+                color: white;
+                padding: 12px 24px;
+                border-radius: 4px;
+                text-decoration: none;
+                font-weight: 500;
+                margin-top: 10px;
+                transition: all 0.3s ease;
+                border: none;
+                font-size: 14px;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.25);">
+            <img src="https://www.google.com/favicon.ico" 
+                 alt="Google" 
+                 style="
+                    width: 18px;
+                    height: 18px;
+                    margin-right: 10px;
+                    background: white;
+                    padding: 2px;
+                    border-radius: 2px;">
+            Sign in with Google
+        </a>
+    </div>
+
+    {% if messages %}
+    <div style="margin-top: 20px;">
+        {% for message in messages %}
+        <div{% if message.tags %} class="{{ message.tags }}"{% endif %}>{{ message }}</div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</div>
+
+<style>
+    .submit-row {
+        margin-bottom: 10px !important;
+    }
+    
+    #content-main {
+        padding: 20px;
+    }
+
+    .google-login-button {
+        box-shadow: 0 2px 4px rgba(0,0,0,0.25) !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .google-login-button:hover {
+        background-color: #357abd !important;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.3) !important;
+        transform: translateY(-1px) !important;
+    }
+
+    .error {
+        color: #e74c3c;
+        background: #fde8e7;
+        padding: 10px;
+        border-radius: 4px;
+        margin-top: 10px;
+    }
+</style>
+{% endblock %}

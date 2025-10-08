@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ cipher_type }} Cipher - Zodiac System{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1>{{ cipher_type }} Cipher Tool</h1>
+    <p>Encrypt your text using the {{ cipher_type }} cipher method.</p>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label for="text" style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">Text to Encrypt:</label>
+            <textarea id="text" name="text" rows="4" style="width: 100%; padding: 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px; resize: vertical;" placeholder="Enter your text here...">{{ original_text|default:"" }}</textarea>
+        </div>
+        
+        {% if cipher_type == "Caesar" %}
+        <div style="margin-bottom: 20px;">
+            <label for="shift" style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">Shift Value:</label>
+            <input type="number" id="shift" name="shift" value="{{ shift|default:3 }}" min="1" max="25" style="width: 100px; padding: 10px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px;">
+        </div>
+        {% elif cipher_type == "Vigenere" %}
+        <div style="margin-bottom: 20px;">
+            <label for="key" style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">Key:</label>
+            <input type="text" id="key" name="key" value="{{ key|default:'ZODIAC' }}" style="width: 200px; padding: 10px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px;">
+        </div>
+        {% endif %}
+        
+        <button type="submit" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.3s ease;">
+            Encrypt Text
+        </button>
+    </form>
+</div>
+
+{% if encrypted_text %}
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <h2 style="color: #333; margin-bottom: 20px;">Encryption Result</h2>
+    
+    <div style="margin-bottom: 20px;">
+        <h3 style="color: #666; margin-bottom: 10px;">Original Text:</h3>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; font-style: italic;">
+            "{{ original_text }}"
+        </div>
+    </div>
+    
+    <div style="margin-bottom: 20px;">
+        <h3 style="color: #666; margin-bottom: 10px;">Encrypted Text:</h3>
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #28a745; font-family: 'Courier New', monospace; word-break: break-all;">
+            {{ encrypted_text }}
+        </div>
+    </div>
+    
+    {% if qr_path %}
+    <div style="text-align: center;">
+        <h3 style="color: #666; margin-bottom: 15px;">QR Code:</h3>
+        <img src="/{{ qr_path }}" alt="{{ cipher_type }} QR Code" style="max-width: 200px; height: auto; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <h2 style="color: #333; margin-bottom: 20px;">About {{ cipher_type }} Cipher</h2>
+    
+    {% if cipher_type == "Atbash" %}
+    <p style="color: #666; line-height: 1.6; margin-bottom: 15px;">
+        The Atbash cipher is a substitution cipher where each letter is replaced with its reverse in the alphabet. 
+        For example, A becomes Z, B becomes Y, C becomes X, and so on.
+    </p>
+    <p style="color: #666; line-height: 1.6;">
+        This cipher is named after the Hebrew word "Atbash" and was originally used to encrypt Hebrew text.
+    </p>
+    {% elif cipher_type == "Caesar" %}
+    <p style="color: #666; line-height: 1.6; margin-bottom: 15px;">
+        The Caesar cipher is a substitution cipher where each letter in the plaintext is shifted a certain number of positions down the alphabet.
+    </p>
+    <p style="color: #666; line-height: 1.6;">
+        It is named after Julius Caesar, who used it to communicate with his generals. The shift value determines how many positions each letter is moved.
+    </p>
+    {% elif cipher_type == "Vigenere" %}
+    <p style="color: #666; line-height: 1.6; margin-bottom: 15px;">
+        The Vigenère cipher is a method of encrypting alphabetic text using a simple form of polyalphabetic substitution.
+    </p>
+    <p style="color: #666; line-height: 1.6;">
+        It uses a keyword to determine which alphabet to use for each letter of the message. This makes it much more secure than simple substitution ciphers.
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

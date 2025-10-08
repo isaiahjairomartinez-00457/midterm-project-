@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+
+{% block title %}QR Code Generator - Zodiac System{% endblock %}
+
+{% block content %}
+<div class="content-header">
+    <h1>QR Code Generator</h1>
+    <p>Generate QR codes for any text or URL.</p>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <form method="post">
+        {% csrf_token %}
+        <div style="margin-bottom: 20px;">
+            <label for="text" style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">Text or URL:</label>
+            <textarea id="text" name="text" rows="4" style="width: 100%; padding: 15px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px; resize: vertical;" placeholder="Enter text or URL here...">{{ text|default:"" }}</textarea>
+        </div>
+        
+        <div style="margin-bottom: 20px;">
+            <label for="filename" style="display: block; margin-bottom: 10px; font-weight: 600; color: #333;">Filename (optional):</label>
+            <input type="text" id="filename" name="filename" value="{{ filename|default:'qrcode' }}" style="width: 200px; padding: 10px; border: 2px solid #e9ecef; border-radius: 8px; font-size: 16px;" placeholder="qrcode">
+        </div>
+        
+        <button type="submit" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none; padding: 15px 30px; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: transform 0.3s ease;">
+            Generate QR Code
+        </button>
+    </form>
+</div>
+
+{% if qr_path %}
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <h2 style="color: #333; margin-bottom: 20px;">Generated QR Code</h2>
+    
+    <div style="text-align: center; margin-bottom: 20px;">
+        <img src="/{{ qr_path }}" alt="Generated QR Code" style="max-width: 300px; height: auto; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    </div>
+    
+    <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; border-left: 4px solid #667eea; margin-bottom: 20px;">
+        <h3 style="color: #333; margin-bottom: 10px;">Original Text:</h3>
+        <p style="color: #666; margin: 0; word-break: break-all;">{{ text }}</p>
+    </div>
+    
+    <div style="text-align: center;">
+        <a href="/{{ qr_path }}" download style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; text-decoration: none; padding: 12px 25px; border-radius: 8px; font-weight: 600; display: inline-block; transition: transform 0.3s ease;">
+            Download QR Code
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); margin-bottom: 30px;">
+    <h2 style="color: #333; margin-bottom: 20px;">QR Code Examples</h2>
+    
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+            <h3 style="color: #333; margin-bottom: 10px;">URL</h3>
+            <p style="color: #666; font-size: 0.9rem;">https://example.com</p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+            <h3 style="color: #333; margin-bottom: 10px;">Text</h3>
+            <p style="color: #666; font-size: 0.9rem;">Hello World!</p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+            <h3 style="color: #333; margin-bottom: 10px;">Email</h3>
+            <p style="color: #666; font-size: 0.9rem;">mailto:contact@example.com</p>
+        </div>
+        
+        <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center;">
+            <h3 style="color: #333; margin-bottom: 10px;">Phone</h3>
+            <p style="color: #666; font-size: 0.9rem;">tel:+1234567890</p>
+        </div>
+    </div>
+</div>
+
+<div style="background: white; padding: 30px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <h2 style="color: #333; margin-bottom: 20px;">About QR Codes</h2>
+    <p style="color: #666; line-height: 1.6; margin-bottom: 15px;">
+        QR (Quick Response) codes are two-dimensional barcodes that can store various types of data including text, URLs, contact information, and more.
+    </p>
+    <p style="color: #666; line-height: 1.6; margin-bottom: 15px;">
+        They were invented in 1994 by Denso Wave, a subsidiary of Toyota, and have become widely used for mobile applications, marketing, and data sharing.
+    </p>
+    <p style="color: #666; line-height: 1.6;">
+        QR codes can be scanned by most modern smartphones using their built-in camera app or dedicated QR code scanner apps.
+    </p>
+</div>
+{% endblock %}

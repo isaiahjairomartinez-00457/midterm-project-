@@ -1,0 +1,46 @@
+INFO 2025-09-21 23:29:10,865 email_utils 11212 19216 Attempting to send OTP email to test@example.com for registration
+INFO 2025-09-21 23:29:10,890 email_utils 11212 19216 OTP email sent successfully to test@example.com
+INFO 2025-09-21 23:33:32,858 email_utils 11852 18828 Attempting to send OTP email to test@example.com for registration
+INFO 2025-09-21 23:33:32,877 email_utils 11852 18828 OTP email sent successfully to test@example.com
+INFO 2025-09-21 23:33:32,927 email_utils 11852 18828 Attempting to send welcome email to test@example.com
+INFO 2025-09-21 23:33:32,932 email_utils 11852 18828 Welcome email sent successfully to test@example.com
+INFO 2025-09-21 23:33:33,806 email_utils 11852 18828 Attempting to send OTP email to test@example.com for login
+INFO 2025-09-21 23:33:33,811 email_utils 11852 18828 OTP email sent successfully to test@example.com
+INFO 2025-09-21 23:34:05,018 email_utils 11316 10760 Attempting to send OTP email to test@example.com for registration
+INFO 2025-09-21 23:34:05,036 email_utils 11316 10760 OTP email sent successfully to test@example.com
+INFO 2025-09-21 23:34:05,070 email_utils 11316 10760 Attempting to send welcome email to test@example.com
+INFO 2025-09-21 23:34:05,077 email_utils 11316 10760 Welcome email sent successfully to test@example.com
+INFO 2025-09-21 23:34:05,924 email_utils 11316 10760 Attempting to send OTP email to test@example.com for login
+INFO 2025-09-21 23:34:05,928 email_utils 11316 10760 OTP email sent successfully to test@example.com
+INFO 2025-09-21 23:34:06,023 email_utils 11316 10760 Attempting to send OTP email to emailtest@example.com for registration
+INFO 2025-09-21 23:34:06,028 email_utils 11316 10760 OTP email sent successfully to emailtest@example.com
+INFO 2025-09-21 23:34:06,029 email_utils 11316 10760 Attempting to send welcome email to emailtest@example.com
+INFO 2025-09-21 23:34:06,034 email_utils 11316 10760 Welcome email sent successfully to emailtest@example.com
+INFO 2025-09-22 00:08:39,251 email_utils 2176 19804 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:08:39,267 email_utils 2176 19804 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:09:18,657 email_utils 2176 19804 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:09:18,665 email_utils 2176 19804 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:10:22,974 email_utils 2176 19804 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:10:22,989 email_utils 2176 19804 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:11:04,338 email_utils 2176 19804 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:11:04,345 email_utils 2176 19804 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:11:39,901 email_utils 2176 19804 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:11:39,910 email_utils 2176 19804 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:11:43,100 email_utils 2176 19804 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:11:43,109 email_utils 2176 19804 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:26:07,665 email_utils 19952 9324 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+ERROR 2025-09-22 00:26:10,360 email_utils 19952 9324 Error sending OTP email to isaiah.jairomartinez203@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2698018a6b3sm107705855ad.59 - gsmtp')
+INFO 2025-09-22 00:28:23,201 email_utils 19952 9324 Attempting to send OTP email to michaelangeloacera13@gmail.com for registration
+ERROR 2025-09-22 00:28:25,414 email_utils 19952 9324 Error sending OTP email to michaelangeloacera13@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2698016bf8bsm109555845ad.44 - gsmtp')
+INFO 2025-09-22 00:28:49,487 email_utils 19952 9324 Attempting to send OTP email to michaelangeloacera13@gmail.com for registration
+ERROR 2025-09-22 00:28:51,580 email_utils 19952 9324 Error sending OTP email to michaelangeloacera13@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-77f315029c0sm1517843b3a.47 - gsmtp')
+INFO 2025-09-22 00:29:18,032 email_utils 19952 9324 Attempting to send OTP email to michaelangeloacera13@gmail.com for registration
+ERROR 2025-09-22 00:29:20,280 email_utils 19952 9324 Error sending OTP email to michaelangeloacera13@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d9443c01a7336-2698033d2a7sm106255075ad.132 - gsmtp')
+INFO 2025-09-22 00:34:18,036 email_utils 19952 9324 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+ERROR 2025-09-22 00:34:20,232 email_utils 19952 9324 Error sending OTP email to isaiah.jairomartinez203@gmail.com: (535, b'5.7.8 Username and Password not accepted. For more information, go to\n5.7.8  https://support.google.com/mail/?p=BadCredentials d2e1a72fcca58-77f1a72e7afsm4405294b3a.92 - gsmtp')
+INFO 2025-09-22 00:36:04,030 email_utils 20516 11008 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:36:04,050 email_utils 20516 11008 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:36:52,788 email_utils 20516 11008 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:36:52,800 email_utils 20516 11008 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
+INFO 2025-09-22 00:46:23,783 email_utils 20700 4584 Attempting to send OTP email to isaiah.jairomartinez203@gmail.com for registration
+INFO 2025-09-22 00:46:23,812 email_utils 20700 4584 OTP email sent successfully to isaiah.jairomartinez203@gmail.com
