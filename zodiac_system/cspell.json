@@ -1,0 +1,40 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "words": [
+    "isaiahjairomartinez",
+    "isaiahjairomartine",
+    "unmotivational",
+    "Unmotivational",
+    "atbash",
+    "Atbash",
+    "vigenere",
+    "Vigenere",
+    "Vigenère",
+    "userinfo",
+    "getenv",
+    "urlpatterns",
+    "dotenv",
+    "levelname",
+    "qnjz",
+    "pbixwmg",
+    "dnsc",
+    "michaelangelo",
+    "acera",
+    "OAuth",
+    "gmail",
+    "GOCSPX"
+  ],
+  "ignoreWords": [],
+  "ignorePaths": [
+    "**/node_modules/**",
+    "**/.venv/**",
+    "**/venv/**",
+    "**/__pycache__/**",
+    "**/*.pyc",
+    "**/migrations/**",
+    "**/.git/**",
+    "**/media/**",
+    "**/staticfiles/**"
+  ]
+}

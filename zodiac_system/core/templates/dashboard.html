@@ -254,6 +254,49 @@
 {% endblock %}
 
 {% block content %}
+<!-- User Profile Section (shown only if logged in) -->
+{% if user.is_authenticated %}
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 20px rgba(0,0,0,0.1);">
+    <div style="display: flex; align-items: center; gap: 20px;">
+        {% if user_picture %}
+        <img src="{{ user_picture }}" alt="{{ user.username }}" style="width: 60px; height: 60px; border-radius: 50%; border: 3px solid white; box-shadow: 0 2px 8px rgba(0,0,0,0.2);">
+        {% else %}
+        <div style="width: 60px; height: 60px; background: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; font-weight: bold; color: #667eea;">
+            {{ user.username|slice:":1"|upper }}
+        </div>
+        {% endif %}
+        <div style="flex: 1;">
+            <h2 style="margin: 0 0 5px 0; font-size: 1.5rem;">
+                Welcome back, {{ user_full_name|default:user.first_name|default:user.username }}!
+            </h2>
+            <p style="margin: 0; opacity: 0.9; font-size: 0.95rem;">
+                📧 {{ user.email }}
+                {% if user.is_staff %}
+                <span style="background: rgba(255,255,255,0.2); padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; margin-left: 10px;">
+                    👑 Admin
+                </span>
+                {% endif %}
+                {% if user.is_superuser %}
+                <span style="background: rgba(255,215,0,0.3); padding: 3px 10px; border-radius: 12px; font-size: 0.85rem; margin-left: 5px;">
+                    ⭐ Superuser
+                </span>
+                {% endif %}
+            </p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            {% if user.is_staff %}
+            <a href="/admin/" style="background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; display: inline-block;">
+                ⚙️ Admin Panel
+            </a>
+            {% endif %}
+            <a href="/logout/" style="background: rgba(255,255,255,0.2); color: white; text-decoration: none; padding: 10px 20px; border-radius: 8px; font-weight: 600; transition: all 0.3s ease; display: inline-block;">
+                🚪 Logout
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <div class="section-selector">
     <h1>🔮 AstroCrypt Security System</h1>
     <p>Select a section to explore different features of your Astro-driven cryptography, hashing, and automation tools.</p>
@@ -297,6 +340,13 @@
             <span class="section-icon">🤖</span>
             <h2 class="section-title">Automation</h2>
             <p class="section-description">Monitor automated processes and system status</p>
+        </a>
+    </div>
+    
+    <!-- Login Button -->
+    <div style="text-align: center; margin-top: 30px;">
+        <a href="/login/" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; text-decoration: none; padding: 15px 40px; border-radius: 25px; font-size: 18px; font-weight: 600; display: inline-block; transition: all 0.3s ease; box-shadow: 0 5px 15px rgba(102, 126, 234, 0.3);">
+            🔐 Login with Google
         </a>
     </div>
 </div>

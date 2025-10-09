@@ -14,3 +14,21 @@ def check_admin_email(backend, details, response, *args, **kwargs):
         raise PermissionDenied("Access restricted to admin users")
 
 
+def activate_user(backend, user, response, *args, **kwargs):
+    """
+    Pipeline function to automatically activate and grant staff access to Google OAuth users
+    This allows all Google authenticated users to access the application
+    """
+    if user and backend.name == 'google-oauth2':
+        # Ensure user is active
+        if not user.is_active:
+            user.is_active = True
+        
+        # Grant staff access so they can access the admin if needed
+        if not user.is_staff:
+            user.is_staff = True
+        
+        # Save the user
+        user.save()
+    
+    return {'user': user}

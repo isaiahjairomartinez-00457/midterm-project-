@@ -15,6 +15,10 @@ urlpatterns = [
     # Django Admin
     path('admin/', admin.site.urls),
     
+    # REST API
+    path('api/', include('core.api_urls')),
+    path('api-auth/', include('rest_framework.urls', namespace='rest_framework')),
+    
     # Social Auth
     path('social-auth/', include('social_django.urls', namespace='social')),
     

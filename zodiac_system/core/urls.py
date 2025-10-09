@@ -6,6 +6,7 @@ from django.views.generic import RedirectView
 urlpatterns = [
     # Authentication URLs
     path('login/', views.login_view, name='login'),
+    path('register/', views.register_view, name='register'),
     path('logout/', views.logout_view, name='logout'),
     path('auth/complete/google-oauth2/', views.social_complete_wrapper, name='google_oauth2_complete'),
     

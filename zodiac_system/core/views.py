@@ -3,6 +3,10 @@ from django.urls import reverse
 from django.contrib import messages
 from datetime import time, datetime, timedelta
 from django.utils import timezone
+from django.contrib.auth.models import User
+from django.core.mail import send_mail, EmailMessage
+from django.conf import settings
+import os
 
 def calculate_next_run(task, last_run=None):
     """Calculate the next run time for a task based on its schedule."""
@@ -69,6 +73,20 @@ def dashboard(request):
         "current_date": now.strftime("%B %d, %Y"),
         "section": section
     }
+    
+    # Add user profile information if authenticated
+    if request.user.is_authenticated:
+        # Get social auth extra data (Google profile info)
+        try:
+            from social_django.models import UserSocialAuth
+            social_auth = UserSocialAuth.objects.filter(user=request.user, provider='google-oauth2').first()
+            if social_auth and social_auth.extra_data:
+                context.update({
+                    "user_picture": social_auth.extra_data.get('picture'),
+                    "user_full_name": social_auth.extra_data.get('name'),
+                })
+        except Exception:
+            pass
     
     # Add section-specific data
     if section == 'overview':
@@ -341,28 +359,102 @@ def is_admin_user(user):
 
 def login_view(request):
     try:
+        # If already authenticated, redirect to dashboard
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+            
         if request.method == 'POST':
-            username = request.POST.get('username', '').strip()
+            username_or_email = request.POST.get('username', '').strip()
             password = request.POST.get('password', '').strip()
-            if not username or not password:
-                messages.error(request, 'Username and password are required')
-                return render(request, 'auth/login.html')
+            
+            if not username_or_email or not password:
+                messages.error(request, 'Username/Email and password are required')
+                return render(request, 'login.html')
 
-            user = authenticate(request, username=username, password=password)
+            # Try to authenticate with username first
+            user = authenticate(request, username=username_or_email, password=password)
+            
+            # If authentication failed, try with email
             if user is None:
-                messages.error(request, 'Invalid username or password')
-                return render(request, 'auth/login.html')
+                try:
+                    # Find user by email
+                    user_obj = User.objects.get(email=username_or_email)
+                    # Authenticate with the username
+                    user = authenticate(request, username=user_obj.username, password=password)
+                except User.DoesNotExist:
+                    pass
+            
+            if user is None:
+                messages.error(request, 'Invalid username/email or password')
+                return render(request, 'login.html')
 
-            if not is_admin_user(user):
-                messages.error(request, 'You are not authorized to access the admin dashboard')
-                return render(request, 'auth/login.html')
-
+            # Log the user in with explicit backend
+            user.backend = 'django.contrib.auth.backends.ModelBackend'
             login(request, user)
+            messages.success(request, f'Welcome back, {user.username}!')
             next_url = request.GET.get('next') or request.POST.get('next') or 'dashboard'
             return redirect(next_url)
     except Exception as e:
         messages.error(request, f'An error occurred during login: {str(e)}')
-    return render(request, 'auth/login.html')
+    return render(request, 'login.html')
+
+
+def register_view(request):
+    """Handle user registration"""
+    try:
+        # If already authenticated, redirect to dashboard
+        if request.user.is_authenticated:
+            return redirect('dashboard')
+            
+        if request.method == 'POST':
+            username = request.POST.get('username', '').strip()
+            email = request.POST.get('email', '').strip()
+            password1 = request.POST.get('password1', '').strip()
+            password2 = request.POST.get('password2', '').strip()
+            
+            # Validation
+            if not username or not email or not password1 or not password2:
+                messages.error(request, 'All fields are required')
+                return render(request, 'register_new.html')
+            
+            if password1 != password2:
+                messages.error(request, 'Passwords do not match')
+                return render(request, 'register_new.html')
+            
+            if len(password1) < 8:
+                messages.error(request, 'Password must be at least 8 characters long')
+                return render(request, 'register_new.html')
+            
+            # Check if username already exists
+            if User.objects.filter(username=username).exists():
+                messages.error(request, 'Username already exists')
+                return render(request, 'register_new.html')
+            
+            # Check if email already exists
+            if User.objects.filter(email=email).exists():
+                messages.error(request, 'Email already registered')
+                return render(request, 'register_new.html')
+            
+            # Create user
+            user = User.objects.create_user(
+                username=username,
+                email=email,
+                password=password1
+            )
+            user.is_active = True
+            user.save()
+            
+            # Log the user in with explicit backend
+            # Use Django's ModelBackend since this is a traditional registration
+            user.backend = 'django.contrib.auth.backends.ModelBackend'
+            login(request, user)
+            messages.success(request, f'Welcome {username}! Your account has been created successfully.')
+            return redirect('dashboard')
+            
+    except Exception as e:
+        messages.error(request, f'An error occurred during registration: {str(e)}')
+    
+    return render(request, 'register_new.html')
 
 
 def logout_view(request):
@@ -539,13 +631,14 @@ def automation_status(request):
 @csrf_exempt
 @require_http_methods(["POST"])
 def generate_automated_quote(request):
-    """Generate a new unmotivational quote with QR code via API"""
+    """Generate a new unmotivational quote with QR code and send via email"""
     try:
         # Get quote from API
         phrase = get_unmotivational()
         
         # Generate QR code
-        qr_path = generate_qr(phrase, f"unmotivational_auto_{timezone.now().strftime('%Y%m%d_%H%M%S')}")
+        qr_filename = f"unmotivational_auto_{timezone.now().strftime('%Y%m%d_%H%M%S')}"
+        qr_path = generate_qr(phrase, qr_filename)
         
         # Save to history
         task = AutomationTask.objects.filter(task_type='unmotivational_daily').first()
@@ -556,20 +649,82 @@ def generate_automated_quote(request):
             is_automated=True
         )
         
-        # Log the action
-        if task:
-            AutomationLog.objects.create(
-                task=task,
-                level='success',
-                message=f'Generated automated quote: {phrase[:50]}...'
-            )
+        # Send email to user
+        email_sent = False
+        if request.user.is_authenticated and request.user.email:
+            try:
+                # Prepare email
+                subject = '🎯 Your Daily Unmotivational Quote'
+                message = f"""
+Hello {request.user.get_full_name() or request.user.username},
+
+Here's your daily dose of unmotivational wisdom:
+
+📜 Quote: {phrase}
+
+This quote was generated on {timezone.now().strftime('%B %d, %Y at %I:%M %p')}
+
+A QR code with this quote has been generated and is attached to this email.
+
+---
+AstroCrypt Security System
+Unmotivational Quote Automation
+                """
+                
+                from_email = settings.DEFAULT_FROM_EMAIL
+                recipient_list = [request.user.email]
+                
+                # Create email with attachment
+                email = EmailMessage(
+                    subject=subject,
+                    body=message,
+                    from_email=from_email,
+                    to=recipient_list,
+                )
+                
+                # Attach QR code image
+                qr_full_path = os.path.join(settings.MEDIA_ROOT, qr_path)
+                if os.path.exists(qr_full_path):
+                    with open(qr_full_path, 'rb') as f:
+                        email.attach(f'{qr_filename}.png', f.read(), 'image/png')
+                
+                # Send email
+                email.send(fail_silently=False)
+                email_sent = True
+                
+                # Log success
+                if task:
+                    AutomationLog.objects.create(
+                        task=task,
+                        level='success',
+                        message=f'Generated and emailed quote to {request.user.email}: {phrase[:50]}...'
+                    )
+                
+            except Exception as email_error:
+                # Log email error but don't fail the request
+                if task:
+                    AutomationLog.objects.create(
+                        task=task,
+                        level='warning',
+                        message=f'Quote generated but email failed: {str(email_error)}'
+                    )
+        else:
+            # Log that user has no email
+            if task:
+                AutomationLog.objects.create(
+                    task=task,
+                    level='info',
+                    message=f'Generated quote but user has no email address'
+                )
         
         return JsonResponse({
             'success': True,
             'quote': phrase,
             'qr_path': qr_path,
             'quote_id': quote_record.id,
-            'generated_at': quote_record.generated_at.isoformat()
+            'generated_at': quote_record.generated_at.isoformat(),
+            'email_sent': email_sent,
+            'email_address': request.user.email if request.user.is_authenticated else None
         })
         
     except Exception as e:
